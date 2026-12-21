@@ -7,7 +7,7 @@ export interface ContentApiClient {
   post(path: string, payload: Record<string, unknown>): Promise<unknown>;
 }
 
-type Schema = {type?: string | string[]; properties?: Record<string, Schema>; required?: string[];
+type Schema = {description?: string; type?: string | string[]; properties?: Record<string, Schema>; required?: string[];
   additionalProperties?: boolean | Schema; items?: Schema; enum?: string[]; pattern?: string;
   minLength?: number; maxLength?: number; minimum?: number; minItems?: number; maxItems?: number};
 type Definition = {name: string; description: string; method: string; path: string; inputSchema: Schema;
@@ -16,6 +16,11 @@ type Definition = {name: string; description: string; method: string; path: stri
 // Generated Rails schemas are the source of truth; this converts their public
 // JSON Schema subset into the SDK's validators without a second field list.
 function validator(schema: Schema): z.ZodTypeAny {
+  const value = fieldValidator(schema);
+  return schema.description ? value.describe(schema.description) : value;
+}
+
+function fieldValidator(schema: Schema): z.ZodTypeAny {
   if (Array.isArray(schema.type)) {
     const alternatives = schema.type.map(type => validator({...schema, type}));
     return z.union(alternatives as [z.ZodTypeAny, z.ZodTypeAny, ...z.ZodTypeAny[]]);

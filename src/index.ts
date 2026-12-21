@@ -450,7 +450,8 @@ async function contentApi(path: string, payload: Record<string, unknown>, method
   if (!TOKEN) return {error: {code: "authentication_required", message: NO_TOKEN, retryable: false}};
   const query = new URLSearchParams(Object.entries(payload).map(([key, value]) => [key, String(value)]));
   const res = await api(method === "GET" ? `${path}?${query}` : path, {method,
-    ...(method === "POST" ? {headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)} : {})});
+    ...(method === "POST" ? {headers: {"Content-Type": "application/json",
+      ...(path === "/api/content/tasks" ? {"X-AutoWhisper-Creation-Default": "custom"} : {})}, body: JSON.stringify(payload)} : {})});
   const data = await res.json();
   return res.ok ? data : {...data, error: data.error || {code: "generation_failed", message: `HTTP ${res.status}`, retryable: false}};
 }
@@ -818,6 +819,7 @@ server.registerTool(
       "Send a natural-language instruction to your AutoWhisper AI CMO and get its reply. Best at: (1) generating batches of on-brand ad creatives (UGC video, posts, images) for paid campaigns, (2) advising which creative to fund and how to target, (3) keeping every social channel alive across 30+ networks, plus analytics. Examples: \"Make a batch of ad creatives for my product https://mystore.com/widget\", \"Which creative should I run first, and how should I target?\", \"Keep my channels posted this week\". Honest scope: posting ≠ traffic — reach comes from the user's paid ads. To add a product, pass a product URL (the CMO extracts the image from the page) — a text-only description will not create it, and placeholder/stock images are rejected.",
     inputSchema: {
       instruction: z.string().describe("What you want the CMO to do, in natural language."),
+      request_mode: z.literal("auto_freeform").optional().describe("For an untyped creative brief send the owner's original words. Default to custom unless an explicitly selected preset fits unchanged. For viral examples or remixes omit request_mode and let the CMO handle the reference."),
       product_id: z.string().optional().describe("Optional: act on a specific product by its id."),
       workspace_id: z
         .number()
@@ -827,9 +829,9 @@ server.registerTool(
         ),
     },
   },
-  async ({ instruction, product_id, workspace_id }) => {
+  async ({ instruction, product_id, workspace_id, request_mode }) => {
     if (!TOKEN) return text(connectionHint(), true);
-    if (!product_id) {
+    if (!product_id && !request_mode) {
       const path = fastReadPath(instruction);
       if (path) return handleFastRead(path);
     }
@@ -839,6 +841,7 @@ server.registerTool(
     // workspace 3's feed would silently generate into workspace 1 — in workspace
     // 1's content language. This tool used to accept no workspace_id at all.
     const body = new URLSearchParams({ message: instruction });
+    if (request_mode) body.set("request_mode", request_mode);
     if (product_id) body.set("product_id", product_id);
     if (workspace_id !== undefined) body.set("workspace_id", String(workspace_id));
     let send: Response;

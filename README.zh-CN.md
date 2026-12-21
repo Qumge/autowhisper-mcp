@@ -78,6 +78,8 @@ claude mcp add --transport http autowhisper https://autowhisper.xyz/mcp
 
 查事实走读取工具，避免额外付费 CMO 对话；明确且受支持的创作要求走“上下文 → 创建／修改 → 确认／审核 → 查询任务”。四个直接创作工具均需 `workspace_id`，写入还需稳定的 `request_id`。以服务端返回的能力与下一步操作为准，代码或包里有工具不代表所有账号都已启用。
 
+新建默认走自定义方向，用户原意放在 `direction`。短剧只说明形式。核对运镜、演员、声音和结构，只有用户明确要原样使用且完全匹配时才传模板 ID 和 `template_selected_by_user: true`。借鉴手法写入方向，找爆款或做同款走参考流程。3D 角色故事用 `cinematic + custom`，程序化动效讲解用 `animated_explainer`。无对白视频设 `format.narration_mode=none`。类型不清楚时使用 `autowhisper_cmo` 并传 `request_mode=auto_freeform`。
+
 ## 预览、渲染和发布分别确认
 
 - `accepted` 仅表示收到了请求；`applied` 表示请求已进入原生任务。只有 `delivery_complete=true` 才代表请求的成品已交付；脚本和首帧不等于视频做好了。

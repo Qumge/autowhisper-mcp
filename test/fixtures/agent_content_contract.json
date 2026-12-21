@@ -118,7 +118,7 @@
       },
       {
         "name": "autowhisper_create_content",
-        "description": "Create explicit content directly using native presets, without a CMO routing turn. Generation costs credits after confirmation. Returns an asynchronous request receipt immediately; poll autowhisper_task. Reuse the same request_id and identical payload on retries. Never expand the user's creative requirements.",
+        "description": "Create content using Viral remix, Template, or Custom direction. Default to custom. Never infer a preset from a brief. Use cinematic for generated character animation or 3D stories, animated_explainer for programmatic motion graphics. If the format is unclear send the original brief to autowhisper_cmo with request_mode=auto_freeform. Generation costs credits after confirmation. Returns an asynchronous request receipt immediately; poll autowhisper_task. Reuse the same request_id and identical payload on retries. Never expand the user's creative requirements.",
         "method": "POST",
         "path": "/api/content/tasks",
         "inputSchema": {
@@ -235,6 +235,16 @@
                   },
                   "required": [],
                   "additionalProperties": false
+                },
+                "person_image_url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "scene_image_url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
                 }
               },
               "required": [],
@@ -257,23 +267,39 @@
                     "enum": [
                       "ugc",
                       "cinematic",
-                      "slides",
                       "product_demo",
-                      "social_copy",
                       "lookbook",
                       "feature_poster",
-                      "animated_explainer"
+                      "animated_explainer",
+                      "fashion"
                     ]
                   },
                   "template_code": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "description": "Omit or use custom by default. Only use a preset ID with template_selected_by_user=true. For an explicitly selected remix copy the verified create_item."
+                  },
+                  "template_selected_by_user": {
+                    "type": "boolean",
+                    "description": "True only when the owner explicitly named or chose this preset for use as-is and every requirement fits. For inspiration, custom scenes, uncertain fit or conflicting on-camera or speech rules, use custom and describe the desired techniques in direction."
                   },
                   "direction": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 500
+                    "maxLength": 500,
+                    "description": "Preserve the owner's direction, visual style, timing and sound. Put literal shots in format.story and only spoken lines in format.body. For silent video set format.narration_mode=none."
+                  },
+                  "viral_reference_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Viral remix: copy the complete create_item returned by autowhisper_context."
+                  },
+                  "reference_selection": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "Preserve this value from create_item to bind the selected work and timing."
                   },
                   "format": {
                     "type": "object",
@@ -320,6 +346,201 @@
                           "type": "string",
                           "maxLength": 200
                         }
+                      },
+                      "fashion": {
+                        "type": "object",
+                        "properties": {
+                          "template": {
+                            "type": "string",
+                            "enum": [
+                              "front_outfit_change",
+                              "overhead_outfit_change",
+                              "life_film",
+                              "holiday_sets",
+                              "forest_light",
+                              "garage_runway",
+                              "couple_street",
+                              "viral_remix",
+                              "custom"
+                            ]
+                          },
+                          "segments": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 6,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "product_id": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "seconds": {
+                                  "type": "integer",
+                                  "minimum": 5,
+                                  "maximum": 10
+                                },
+                                "wardrobe": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 500
+                                }
+                              },
+                              "required": [
+                                "product_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "template",
+                          "segments"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Fashion presets require 2–4 ordered products, main product first. Use creation_options.templates for this product. For custom direction or viral remix follow the corresponding creation method."
+                      },
+                      "creator_id": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "background_location": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "background_details": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "video_framing": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "lighting_direction": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "narration_mode": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "user_expression": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "intelligent_params": {
+                        "type": "object",
+                        "properties": {
+                          "creator_gender": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_ethnicity": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_age": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_body_type": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_face_shape": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_outfit": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_hairstyle": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_makeup": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_accessories": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_hand_gesture": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_gaze": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "creator_expression": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "video_framing": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "lighting_direction": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "background_location": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "background_details": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "placement_strategy": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "narration_mode": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "camera_style": {
+                            "type": "string",
+                            "maxLength": 500
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "body": {
+                        "type": "string",
+                        "maxLength": 65536
+                      },
+                      "story": {
+                        "type": "string",
+                        "maxLength": 65536
+                      },
+                      "slide_texts": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4000
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        }
                       }
                     },
                     "required": [],
@@ -347,7 +568,7 @@
           "destructiveHint": true,
           "idempotentHint": true,
           "openWorldHint": false,
-          "title": "Create content"
+          "title": "Create content · Viral remix, Template, or Custom direction"
         }
       },
       {

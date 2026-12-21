@@ -34,7 +34,10 @@ test("real SDK tools preserve direct API requests, receipts and explicit scope",
       assert.deepEqual([...(tool.inputSchema.required || [])].sort(), [...expected.inputSchema.required].sort());
       assert.equal(tool.annotations?.readOnlyHint, expected.annotations.readOnlyHint);
     }
-    const args = { workspace_id: 12, request_id: "sdk_request_001", product_id: 34, brief: {content_language: "en"}, items: [{key: "one", content_type: "ugc", format: {duration_sec: 15}}] };
+    const create = list.tools.find(t => t.name === "autowhisper_create_content")!;
+    assert.match(create.description || "", /Default to custom/);
+    assert.match(JSON.stringify(create.inputSchema), /explicitly named or chose/);
+    const args = { workspace_id: 12, request_id: "sdk_request_001", product_id: 34, brief: {content_language: "en"}, items: [{key: "one", content_type: "ugc", direction: "Introduce the new product", format: {duration_sec: 15}}] };
     const created = await client.callTool({name: "autowhisper_create_content", arguments: args});
     assert.deepEqual(calls, [{method: "POST", path: "/api/content/tasks", payload: args}]);
     assert.deepEqual(JSON.parse((created.content as Array<{text: string}>)[0].text), response);
@@ -53,6 +56,9 @@ test("real SDK tools preserve direct API requests, receipts and explicit scope",
       assert.equal(result.isError, true);
     }
     assert.equal(calls.length, 5, "invalid calls and background polling must not send requests");
+    const chosen = {...args, request_id: "sdk_chosen_002", items: [{key: "story", content_type: "cinematic", template_code: "genre_mascot", template_selected_by_user: true}]};
+    await client.callTool({name: "autowhisper_create_content", arguments: chosen});
+    assert.deepEqual(calls[5].payload, chosen);
   } finally { await client.close(); await server.close(); }
 });
 

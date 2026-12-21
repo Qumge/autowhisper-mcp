@@ -78,6 +78,19 @@ Already have an API token? Set `AUTOWHISPER_API_TOKEN` in the server environment
 
 Use the read tools for facts; they avoid a paid CMO chat turn. Explicit supported content requests use context → create/update → confirmation/review → task query. Marketing judgment can use CMO consultation. All four direct-content tools require `workspace_id`; writes also require a stable `request_id`. Check the server-returned capabilities and next actions: a tool in source or a package does not guarantee it is enabled for every account.
 
+Default to custom for new work. Pass the owner's brief in `direction`.
+Only set `template_code` to a preset ID and `template_selected_by_user: true`
+when the owner explicitly wants that exact shortcut unchanged and its camera
+moves, cast, speech and structure all fit. A short drama is a format. For a
+custom story, borrow compatible techniques in direction without binding a preset.
+For viral discovery or a specific remix use the reference flow, outside
+auto_freeform. Preserve verified remix selections and never invent a reference.
+Use `cinematic` with `custom` for generated 3D stories and `animated_explainer`
+for programmatic motion graphics. Put literal shots in `format.story`,
+spoken words in `format.body`, and set `format.narration_mode` to `none`
+for speech-free video. If the format is unclear, send the original brief
+to `autowhisper_cmo` with `request_mode=auto_freeform`.
+
 ### Preview, rendering and publishing are separate
 
 - `accepted` acknowledges a request; `applied` means it reached the native task. Only `delivery_complete=true` confirms the requested deliverable is ready. A script or first frame is not a finished video.
