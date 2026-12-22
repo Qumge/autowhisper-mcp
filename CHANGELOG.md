@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.10.1
+- Register under io.github.Qumge/autowhisper-mcp with GitHub Actions OIDC. Keep the npm package, executable, credentials and remote endpoint unchanged.
+
 ## 0.10.0
 - Forward authenticated tool discovery and calls to the hosted MCP server. Relay tool list changes, retain local device authorization and fast reads, and never retry a submitted tool call through another transport.
 - Use current creation instructions for freeform, explicit presets and verified references.

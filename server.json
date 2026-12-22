@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.xnjiang/autowhisper-mcp",
+  "name": "io.github.Qumge/autowhisper-mcp",
   "description": "Create, review and publish product marketing with AutoWhisper. 用 AI CMO 制作、审核与发布产品营销内容。",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "websiteUrl": "https://autowhisper.xyz/skill",
   "repository": {
     "url": "https://github.com/Qumge/autowhisper-mcp",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "autowhisper-mcp",
-      "version": "0.10.0",
+      "version": "0.10.1",
       "transport": {
         "type": "stdio"
       },

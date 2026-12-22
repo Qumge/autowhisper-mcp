@@ -445,7 +445,7 @@ async function handleFastRead(path: string) {
   return result.error ? text(result.error, true) : text(formatCmoStatus(result.data || {}));
 }
 
-const identity = { name: "autowhisper", version: "0.10.0" };
+const identity = { name: "autowhisper", version: "0.10.1" };
 const server = new McpServer(identity);
 
 async function contentApi(path: string, payload: Record<string, unknown>, method: "GET" | "POST") {

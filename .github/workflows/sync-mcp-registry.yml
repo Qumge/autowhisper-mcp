@@ -42,6 +42,9 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    env:
+      MCP_NAME: io.github.${{ github.repository_owner }}/autowhisper-mcp
     permissions:
       id-token: write # mcp-publisher login github-oidc
       contents: read
@@ -54,7 +57,14 @@ jobs:
         run: |
           set -euo pipefail
           # Hit the registry API rather than `npm view` so this needs no npm auth.
-          version=$(curl -fsSL https://registry.npmjs.org/autowhisper-mcp/latest | jq -r .version)
+          metadata=$(curl -fsSL --retry 3 https://registry.npmjs.org/autowhisper-mcp/latest)
+          version=$(jq -er '.version' <<< "$metadata")
+          for source in "$(jq -r .name server.json)" "$(jq -r .mcpName package.json)" "$(jq -r .mcpName <<< "$metadata")"; do
+            if [ "$source" != "$MCP_NAME" ]; then
+              echo "::error::Expected $MCP_NAME for OIDC, found $source"
+              exit 1
+            fi
+          done
           [ -n "$version" ] && [ "$version" != "null" ] || { echo "::error::could not read npm latest version"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "npm latest: $version"
@@ -66,7 +76,7 @@ jobs:
           # A server can have many versions; only the one flagged isLatest matters.
           version=$(curl -fsSL "https://registry.modelcontextprotocol.io/v0/servers?search=autowhisper" \
             | jq -r '[.servers[]
-                      | select(.server.name == "io.github.xnjiang/autowhisper-mcp")
+                      | select(.server.name == $ENV.MCP_NAME)
                       | select(._meta["io.modelcontextprotocol.registry/official"].isLatest == true)
                       | .server.version][0] // "none"')
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -123,11 +133,9 @@ jobs:
         if: steps.decide.outputs.check_plumbing == 'true'
         run: |
           set -euo pipefail
-          # Deliberately `latest`, not pinned: the registry has migrated its
-          # server.json schema before and an older publisher 422s against it.
-          os=$(uname -s | tr '[:upper:]' '[:lower:]')
-          arch=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_${os}_${arch}.tar.gz" | tar xz mcp-publisher
+          curl -fsSL --retry 3 "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.41/mcp-publisher_linux_amd64.tar.gz" -o publisher.tar.gz
+          echo '19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821  publisher.tar.gz' | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
           ./mcp-publisher --version
 
       - name: Validate server.json against the live registry schema
@@ -152,7 +160,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             live=$(curl -fsSL "https://registry.modelcontextprotocol.io/v0/servers?search=autowhisper" \
               | jq -r '[.servers[]
-                        | select(.server.name == "io.github.xnjiang/autowhisper-mcp")
+                        | select(.server.name == $ENV.MCP_NAME)
                         | select(._meta["io.modelcontextprotocol.registry/official"].isLatest == true)
                         | .server.version][0] // "none"')
             if [ "$live" = "$NPM" ]; then

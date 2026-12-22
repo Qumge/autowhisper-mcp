@@ -56,6 +56,8 @@ For clients that need a local process, Node.js 18+ is required:
 
 Starting with 0.10.0, authenticated clients load hosted tools and relay tool list changes. Device authorization and fast reads remain local. Refresh or reconnect if descriptions are stale. Older clients need a one-time upgrade and restart.
 
+For new registry installs use `io.github.Qumge/autowhisper-mcp`. Existing URL and npm connections keep working. Only clients pinned to the legacy registry ID need to select the Qumge entry to discover later registry releases. Avoid adding a duplicate connection.
+
 Ask the agent to connect to AutoWhisper. `autowhisper_connect` returns an approval link and picks up authorization without a restart. Skill and local MCP share `~/.config/autowhisper/credentials.json`.
 
 Already have an API token? Set `AUTOWHISPER_API_TOKEN` in the server environment or secret store. Keep it out of chat and source control.

@@ -56,6 +56,8 @@ claude mcp add --transport http autowhisper https://autowhisper.xyz/mcp
 
 从 0.10.0 开始，已授权的本地代理从远程 MCP 读取工具并转发变更通知。设备授权和快捷查询保留在本地。若工具说明过期，请刷新或重连。旧版用户需要更新并重启一次。
 
+通过官方目录新安装时请选择 `io.github.Qumge/autowhisper-mcp`。现有 URL 和 npm 接入无需修改。只有锁定旧目录标识的客户端需要切换到 Qumge 条目才能在目录中发现后续版本。请避免重复添加连接。
+
 让 Agent “连接 AutoWhisper”。`autowhisper_connect` 会返回授权链接，批准后自动生效，不必重启。Skill 与本地 MCP 共用 `~/.config/autowhisper/credentials.json`。
 
 已有 API token 时，可以放进服务进程的 `AUTOWHISPER_API_TOKEN` 环境变量或密钥管理工具；不要写进聊天或 Git 仓库。

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bump the version in every place it lives. There are four, and CI refuses to
+# Bump the version in every place it lives. CI refuses to
 # publish if they disagree — which is the point, but it is easier not to miss one.
 #
 #   ./scripts/bump-version.sh 0.3.0
@@ -20,19 +20,23 @@ cd "$(dirname "$0")/.."
 # script print "Already at 0.8.0 — nothing to do" while server.json and
 # src/index.ts sat at 0.7.0: the exact drift it exists to prevent, reported as
 # success. Keeping the four in step is the job; one of them cannot vouch for it.
+lock=$(jq -r '[.version, .packages[""].version] | unique | join(",")' package-lock.json)
 current=$(jq -r .version package.json)
 pkg_inner=$(jq -r '[.packages[] | select(.identifier=="autowhisper-mcp") | .version] | join(",")' server.json)
 server_ver=$(jq -r .version server.json)
 index_ver=$(grep -o 'version: "[^"]*"' src/index.ts | head -1 | cut -d'"' -f2)
 
-if [ "$current" = "$new" ] && [ "$server_ver" = "$new" ] && [ "$pkg_inner" = "$new" ] && [ "$index_ver" = "$new" ]; then
-  echo "Already at $new in all four places — nothing to do."
+if [ "$lock" = "$new" ] && [ "$current" = "$new" ] && [ "$server_ver" = "$new" ] && [ "$pkg_inner" = "$new" ] && [ "$index_ver" = "$new" ]; then
+  echo "Already at $new in all files — nothing to do."
   exit 0
 fi
 echo "Bumping -> $new (package.json=$current server.json=$server_ver packages=$pkg_inner index.ts=$index_ver)"
 
 tmp=$(mktemp)
 jq --arg v "$new" '.version = $v' package.json > "$tmp" && mv "$tmp" package.json
+
+tmp=$(mktemp)
+jq --arg v "$new" '.version = $v | .packages[""].version = $v' package-lock.json > "$tmp" && mv "$tmp" package-lock.json
 
 tmp=$(mktemp)
 jq --arg v "$new" '
@@ -53,6 +57,7 @@ echo "src/index.ts          $(grep -o 'version: "[^"]*"' src/index.ts | head -1 
 # lets npm and the registry drift apart.
 ok=$(jq -r .version package.json)
 for got in \
+  "$(jq -r '[.version, .packages[""].version] | unique | join(",")' package-lock.json)" \
   "$(jq -r .version server.json)" \
   "$(jq -r '[.packages[] | select(.identifier=="autowhisper-mcp") | .version] | unique | join(",")' server.json)" \
   "$(grep -o 'version: "[^"]*"' src/index.ts | head -1 | cut -d'"' -f2)"
@@ -65,4 +70,4 @@ do
 done
 
 echo
-echo "All four agree. Next: npm test && npm publish --access public, then commit + push."
+echo "All versions agree. Next: npm test && npm publish --access public, then commit + push."

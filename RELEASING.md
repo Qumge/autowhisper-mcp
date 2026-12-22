@@ -14,8 +14,8 @@ closes that gap on its own, but the npm half is still yours to do.
 
 ## Steps
 
-1. **Bump the version in all four places.** They must agree or CI refuses to publish:
-   - `package.json` → `version`
+1. **Bump the version and lockfile together.** They must agree or CI refuses to publish:
+   - `package.json` → `version` and the root package in `package-lock.json`
    - `server.json` → `version` (top level)
    - `server.json` → `packages[0].version`
    - `src/index.ts` → `new McpServer({ ..., version })`
@@ -32,7 +32,7 @@ closes that gap on its own, but the npm half is still yours to do.
 3. **Publish to npm.** `cd` into this directory first — `npm publish --prefix`
    does **not** work, it packages the current working directory instead. Check the
    tarball header says `autowhisper-mcp@<your version>` and that it contains only
-   LICENSE, README.md, package.json and the `dist/*.js` runtime files — no
+   LICENSE, README files, package.json and the `dist/*.js` runtime files — no
    `*.test.js`. (This used to say "total files: 5"; it became 6 when
    `poll-shape.ts` was split out of `index.ts`, so a fixed count just goes stale
    and gets ignored. Check the shape, not the number.)
@@ -65,6 +65,7 @@ closes that gap on its own, but the npm half is still yours to do.
    npm view autowhisper-mcp version
    curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=autowhisper" \
      | jq -r '[.servers[]
+               | select(.server.name == "io.github.Qumge/autowhisper-mcp")
                | select(._meta["io.modelcontextprotocol.registry/official"].isLatest == true)
                | .server.version][0]'
    ```
@@ -105,15 +106,15 @@ gh workflow run "Sync MCP Registry" -f dry_run=true
 - **The registry's `server.json` schema has migrated before** (to camelCase:
   `registryType`, `environmentVariables`, `isRequired`, `isSecret`). Don't guess
   it locally — `mcp-publisher validate` checks against the live schema. This is
-  why CI deliberately installs the *latest* publisher rather than a pinned one.
+  why publisher upgrades should update both the pinned version and SHA-256 in CI.
 
-## 2026-10-05: moved to the Qumge GitHub organization
+## Registry identity from 0.10.1
 
-The repo is now `Qumge/autowhisper-mcp` (the old `xnjiang/…` URL redirects).
-The MCP Registry name stays `io.github.xnjiang/autowhisper-mcp`, and so does `mcpName` in `package.json`.
-The registry checks that the npm package's `mcpName` matches, npm is frozen at 0.9.0, and that published
-package says `io.github.xnjiang/…`. ⚠️ The `io.github.xnjiang` namespace is authorized through GitHub OIDC
-for repos owned by `xnjiang`. Now that the repo belongs to Qumge, `sync-mcp-registry.yml` can no longer
-publish under that name. That's fine while npm stays frozen: the job only publishes when npm `latest`
-moves. If npm is ever published again, first move `mcpName` and `server.json` `name` to `io.github.Qumge/...`
-in the same release.
+Publish new releases under `io.github.Qumge/autowhisper-mcp`. The Actions
+identity belongs to the repository owner. Keep both manifests and npm's
+published mcpName aligned with that owner, including case. Wait until the
+public npm latest endpoint serves the new version before pushing main.
+
+Keep `io.github.xnjiang/autowhisper-mcp` available at 0.10.0 for existing
+registry installs. Do not deactivate it or rename the npm package or CLI.
+Check both registry entries independently after migration.
