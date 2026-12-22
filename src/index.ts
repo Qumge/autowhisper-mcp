@@ -24,6 +24,7 @@
  *
  * NOTE: stdout is the JSON-RPC channel — never write logs there. Use console.error.
  */
+import { liveTools } from "./live-tools.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -444,7 +445,8 @@ async function handleFastRead(path: string) {
   return result.error ? text(result.error, true) : text(formatCmoStatus(result.data || {}));
 }
 
-const server = new McpServer({ name: "autowhisper", version: "0.9.0" });
+const identity = { name: "autowhisper", version: "0.10.0" };
+const server = new McpServer(identity);
 
 async function contentApi(path: string, payload: Record<string, unknown>, method: "GET" | "POST") {
   if (!TOKEN) return {error: {code: "authentication_required", message: NO_TOKEN, retryable: false}};
@@ -569,6 +571,7 @@ async function pollForApproval(start: Awaited<ReturnType<typeof deviceCode>>) {
 
     if (body.access_token) {
       const saved = persistToken(body.access_token);
+      server.sendToolListChanged();
       pending = null;
       console.error(`autowhisper-mcp connected${saved ? "" : " (in-memory only — could not write credentials file)"}`);
       return;
@@ -970,7 +973,8 @@ server.registerTool(
 
 async function main() {
   const transport = new StdioServerTransport();
-  await server.connect(transport);
+  const bridge = await liveTools(server, BASE_URL, () => TOKEN, identity.version);
+  await bridge.connect(transport);
   console.error(`autowhisper-mcp ready (base: ${BASE_URL}, token: ${TOKEN ? "set" : "MISSING"})`);
   // 过渡期:npm 包降为「只支持本地 stdio 的客户端」用。stdout 是协议通道,提示只能走 stderr。
   console.error(

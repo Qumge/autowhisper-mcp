@@ -1,6 +1,6 @@
 {
   "name": "autowhisper-mcp",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "mcpName": "io.github.xnjiang/autowhisper-mcp",
   "description": "Create, review and publish product marketing with AutoWhisper. 用 AI CMO 制作、审核与发布产品营销内容。",
   "type": "module",

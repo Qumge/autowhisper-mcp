@@ -48,11 +48,13 @@ claude mcp add --transport http autowhisper https://autowhisper.xyz/mcp
   "mcpServers": {
     "autowhisper": {
       "command": "npx",
-      "args": ["-y", "autowhisper-mcp"]
+      "args": ["-y", "autowhisper-mcp@latest"]
     }
   }
 }
 ```
+
+从 0.10.0 开始，已授权的本地代理从远程 MCP 读取工具并转发变更通知。设备授权和快捷查询保留在本地。若工具说明过期，请刷新或重连。旧版用户需要更新并重启一次。
 
 让 Agent “连接 AutoWhisper”。`autowhisper_connect` 会返回授权链接，批准后自动生效，不必重启。Skill 与本地 MCP 共用 `~/.config/autowhisper/credentials.json`。
 

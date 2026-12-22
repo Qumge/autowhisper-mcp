@@ -48,11 +48,13 @@ For clients that need a local process, Node.js 18+ is required:
   "mcpServers": {
     "autowhisper": {
       "command": "npx",
-      "args": ["-y", "autowhisper-mcp"]
+      "args": ["-y", "autowhisper-mcp@latest"]
     }
   }
 }
 ```
+
+Starting with 0.10.0, authenticated clients load hosted tools and relay tool list changes. Device authorization and fast reads remain local. Refresh or reconnect if descriptions are stale. Older clients need a one-time upgrade and restart.
 
 Ask the agent to connect to AutoWhisper. `autowhisper_connect` returns an approval link and picks up authorization without a restart. Skill and local MCP share `~/.config/autowhisper/credentials.json`.
 

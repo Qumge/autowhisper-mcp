@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
-- Add direct context, create, update and task-query tools using the Rails capability contract. Submissions return immediately, keep retry identities, and preserve native confirmation, billing and truthful delivery status. Verified offline with real SDK transports; not yet published or verified against production.
+## 0.10.0
+- Forward authenticated tool discovery and calls to the hosted MCP server. Relay tool list changes, retain local device authorization and fast reads, and never retry a submitted tool call through another transport.
+- Use current creation instructions for freeform, explicit presets and verified references.
+
+## 0.9.0
+- Add direct context, create, update and task-query tools using the Rails capability contract. Submissions return immediately, keep retry identities, and preserve native confirmation, billing and truthful delivery status. Verified offline with real SDK transports..
 
 ## 0.8.0
 - **`receipt_text` now wins over `message` in every action result.** The server

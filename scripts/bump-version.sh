@@ -41,7 +41,7 @@ jq --arg v "$new" '
 ' server.json > "$tmp" && mv "$tmp" server.json
 
 # The version the running server reports over MCP, so clients see the real one.
-perl -pi -e 's/(version: ")[^"]+(")/${1}'"$new"'${2}/ if /new McpServer\(/' src/index.ts
+perl -pi -e 's/(version: ")[^"]+(")/${1}'"$new"'${2}/ if /const identity = /' src/index.ts
 
 echo
 echo "package.json          $(jq -r .version package.json)"
